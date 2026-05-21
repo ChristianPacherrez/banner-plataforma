@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  name      String
+  isActive  Boolean  @default(false)
+  order     Int      @default(0)
+
+  // Images (stored as base64 data URLs for prototype)
+  imageDesktop  String?
+  imageMobile   String?
+
+  // Mobile-specific content
+  mobileTitle  String?
+  mobileText   String?
+
+  // CTA configuration
+  showCta       Boolean @default(true)
+  ctaText       String?
+  ctaActionType String? // "link" | "modal"
+
+  // Link CTA
+  ctaUrl        String?
+  ctaOpenNewTab Boolean @default(true)
+
+  // Modal design images
+  modalImageDesktop   String?
+  modalImageMobile    String?
+
+  // Modal content
+  modalTitle          String?
+  modalText           String?
+  modalAttributes     String?  // JSON: string[]
+  modalAdditionalText String?
+
+  // Modal Button 1
+  modalBtn1Style      String?  // "primary" | "secondary" | "tertiary"
+  modalBtn1Action     String?  // "link" | "video"
+  modalBtn1Text       String?
+  modalBtn1Url        String?
+  modalBtn1OpenNewTab Boolean @default(true)
+
+  // Modal Button 2 (optional)
+  showModalBtn2       Boolean @default(false)
+  modalBtn2Style      String?
+  modalBtn2Action     String?
+  modalBtn2Text       String?
+  modalBtn2Url        String?
+  modalBtn2OpenNewTab Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
