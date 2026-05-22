@@ -8,6 +8,15 @@ const createSchema = z.object({
   name: z.string().min(1, "El nombre es requerido").max(100),
 });
 
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+function errorBody(error: unknown): { message: string; detail?: string } {
+  if (error instanceof Error) {
+    return { message: error.message, detail: error.constructor.name };
+  }
+  return { message: String(error) };
+}
+
 // GET /api/banners
 export async function GET(request: NextRequest) {
   try {
@@ -33,15 +42,27 @@ export async function GET(request: NextRequest) {
       totalPages: Math.ceil(total / pageSize),
     });
   } catch (error) {
-    console.error("GET /api/banners error:", error);
-    return NextResponse.json({ error: "Error al obtener banners" }, { status: 500 });
+    const info = errorBody(error);
+    console.error("[GET /api/banners]", info.detail ?? "", info.message, error);
+    return NextResponse.json(
+      { error: "Error al obtener banners", detail: info.message },
+      { status: 500 }
+    );
   }
 }
 
 // POST /api/banners
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+
+    if (body === null) {
+      return NextResponse.json(
+        { error: "Cuerpo de la petición inválido o vacío" },
+        { status: 400 }
+      );
+    }
+
     const parsed = createSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -53,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     const { name } = parsed.data;
 
-    // Get the max order for inactive banners (new banners start inactive)
+    // New banners start inactive; append after all existing banners
     const maxOrder = await prisma.banner.aggregate({ _max: { order: true } });
     const newOrder = (maxOrder._max.order ?? -1) + 1;
 
@@ -63,7 +84,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(banner, { status: 201 });
   } catch (error) {
-    console.error("POST /api/banners error:", error);
-    return NextResponse.json({ error: "Error al crear banner" }, { status: 500 });
+    const info = errorBody(error);
+    console.error("[POST /api/banners]", info.detail ?? "", info.message, error);
+    return NextResponse.json(
+      { error: "Error al crear banner", detail: info.message },
+      { status: 500 }
+    );
   }
 }

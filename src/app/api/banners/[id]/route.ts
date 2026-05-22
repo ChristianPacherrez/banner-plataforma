@@ -4,6 +4,11 @@ import { z } from "zod";
 
 const MAX_ACTIVE = 6;
 
+function errorBody(error: unknown) {
+  if (error instanceof Error) return { message: error.message, type: error.constructor.name };
+  return { message: String(error), type: "UnknownError" };
+}
+
 const updateSchema = z.object({
   // List operations
   name: z.string().min(1).max(100).optional(),
@@ -135,8 +140,9 @@ export async function PATCH(
 
     return NextResponse.json(banner);
   } catch (error) {
-    console.error("PATCH /api/banners/[id] error:", error);
-    return NextResponse.json({ error: "Error al actualizar banner" }, { status: 500 });
+    const info = errorBody(error);
+    console.error("[PATCH /api/banners/[id]]", info.type, info.message, error);
+    return NextResponse.json({ error: "Error al actualizar banner", detail: info.message }, { status: 500 });
   }
 }
 
@@ -156,8 +162,9 @@ export async function DELETE(
     await prisma.banner.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("DELETE /api/banners/[id] error:", error);
-    return NextResponse.json({ error: "Error al eliminar banner" }, { status: 500 });
+    const info = errorBody(error);
+    console.error("[DELETE /api/banners/[id]]", info.type, info.message, error);
+    return NextResponse.json({ error: "Error al eliminar banner", detail: info.message }, { status: 500 });
   }
 }
 
@@ -174,7 +181,8 @@ export async function GET(
     }
     return NextResponse.json(banner);
   } catch (error) {
-    console.error("GET /api/banners/[id] error:", error);
-    return NextResponse.json({ error: "Error al obtener banner" }, { status: 500 });
+    const info = errorBody(error);
+    console.error("[GET /api/banners/[id]]", info.type, info.message, error);
+    return NextResponse.json({ error: "Error al obtener banner", detail: info.message }, { status: 500 });
   }
 }
