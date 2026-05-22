@@ -2,55 +2,45 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const bannerNames = [
-  "Banner gestora",
-  "Banner Cambio",
-  "Banner Factoring",
-  "Banner Canal de difusión",
-  "Banner PGH",
-  "Banner Informativo 1",
-  "Banner Informativo 2",
-  "Banner Informativo 3",
-  "Banner Informativo 4",
-  "Banner Informativo 5",
-  "Banner Informativo 6",
-  "Banner Campaña Navidad",
-];
-
 async function main() {
   console.log("🌱 Seeding database...");
 
-  await prisma.banner.deleteMany();
-
-  const activeBanners = bannerNames.slice(0, 5);
-  const inactiveBanners = bannerNames.slice(5);
-  const baseDate = new Date("2025-01-12");
-
-  for (let i = 0; i < activeBanners.length; i++) {
-    await prisma.banner.create({
-      data: {
-        name: activeBanners[i],
-        isActive: true,
-        order: i,
-        createdAt: baseDate,
-        updatedAt: baseDate,
-      },
-    });
+  // Idempotent: skip if banners already exist
+  const existing = await prisma.banner.count();
+  if (existing > 0) {
+    console.log(`⚡ ${existing} banner(s) already exist — skipping seed.`);
+    return;
   }
 
-  for (let i = 0; i < inactiveBanners.length; i++) {
-    await prisma.banner.create({
-      data: {
-        name: inactiveBanners[i],
-        isActive: false,
-        order: activeBanners.length + i,
-        createdAt: baseDate,
-        updatedAt: baseDate,
-      },
-    });
-  }
+  // ── Banner 1 — activo ────────────────────────────────────────────────────
+  await prisma.banner.create({
+    data: {
+      name: "Banner Gestora",
+      isActive: true,
+      order: 0,
+      mobileTitle: "Gestiona tu dinero",
+      mobileText: "Con Prestamype es muy fácil",
+      showCta: true,
+      ctaText: "Ver más",
+      ctaActionType: "link",
+      ctaUrl: "https://prestamype.com",
+      ctaOpenNewTab: true,
+    },
+  });
 
-  console.log(`✅ Seeded ${bannerNames.length} banners`);
+  // ── Banner 2 — inactivo ──────────────────────────────────────────────────
+  await prisma.banner.create({
+    data: {
+      name: "Banner Campaña Navidad",
+      isActive: false,
+      order: 1,
+      mobileTitle: "Navidad con Prestamype",
+      mobileText: "Financiamiento especial",
+      showCta: false,
+    },
+  });
+
+  console.log("✅ Seeded 2 banners (1 activo, 1 inactivo)");
 }
 
 main()

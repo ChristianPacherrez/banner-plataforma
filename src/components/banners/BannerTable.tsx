@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import Link from "next/link";
 import {
   DndContext,
   closestCenter,
@@ -17,6 +18,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { LayoutDashboard, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useBannerStore } from "@/store/bannerStore";
 import { BannerRow } from "./BannerRow";
@@ -202,8 +204,23 @@ export function BannerTable({ onRefresh }: BannerTableProps) {
 
             {banners.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-12 text-center text-sm text-gray-400">
-                  No hay banners creados aún.
+                <td colSpan={5} className="px-4 py-16 text-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="h-12 w-12 rounded-xl bg-gray-100 flex items-center justify-center">
+                      <LayoutDashboard className="h-6 w-6 text-gray-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-700">No hay banners creados</p>
+                      <p className="text-xs text-gray-400 mt-0.5">Crea tu primer banner para comenzar</p>
+                    </div>
+                    <Link
+                      href="/banners/new"
+                      className="inline-flex items-center gap-1.5 mt-1 h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Crear banner
+                    </Link>
+                  </div>
                 </td>
               </tr>
             )}

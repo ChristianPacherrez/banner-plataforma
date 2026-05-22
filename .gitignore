@@ -41,3 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# SQLite databases (local dev only — not committed)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
